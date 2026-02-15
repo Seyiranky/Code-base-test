@@ -1,0 +1,954 @@
+openapi: 3.0.3
+info:
+  title: IshemaLink API
+  version: 1.0.0
+  description: Rwanda Courier Management System - Domestic and International Shipments
+paths:
+  /api/:
+    get:
+      operationId: root_retrieve
+      description: |-
+        API Root - IshemaLink Logistics Platform
+
+        Version: 1.0
+        Domain: Logistics & Cross-border Trade
+        Coverage: 30 Districts, 416 Sectors in Rwanda + EAC Partners
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/auth/register/:
+    post:
+      operationId: auth_register_create
+      description: |-
+        POST /api/auth/register/
+
+        Register new user account (Customer, Driver, or Admin)
+
+        Request Body:
+        {
+            "username": "john_doe",
+            "email": "john@example.com",
+            "password": "SecurePass123!",
+            "password_confirm": "SecurePass123!",
+            "phone_number": "+250788123456",
+            "national_id": "1199680123456789",  // optional
+            "user_type": "CUSTOMER",
+            "first_name": "John",
+            "last_name": "Doe",
+            "preferred_language": "rw"
+        }
+
+        Response:
+        {
+            "id": 45,
+            "phone": "+250 788 123 456",
+            "role": "Customer",
+            "email": "john@example.com",
+            ...
+        }
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegistrationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserRegistrationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserRegistrationRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRegistration'
+          description: ''
+        '400':
+          description: Validation error
+  /api/auth/users/agents/onboard/:
+    post:
+      operationId: auth_users_agents_onboard_create
+      description: |-
+        POST /api/users/agents/onboard/
+
+        Special endpoint for Agent onboarding - Requires NID
+
+        Request Body:
+        {
+            "username": "agent_kicukiro",
+            "email": "agent@ishemalink.rw",
+            "password": "SecurePass123!",
+            "password_confirm": "SecurePass123!",
+            "phone_number": "+250788123456",
+            "national_id": "1199680123456789",  // REQUIRED
+            "first_name": "Marie",
+            "last_name": "Uwase",
+            "assigned_sector": "Kicukiro/Niboye",
+            "preferred_language": "rw"
+        }
+
+        Response:
+        {
+            "id": 45,
+            "phone": "+250 788 123 456",
+            "role": "AGENT",
+            "assigned_sector": "Kicukiro/Niboye"
+        }
+      tags:
+      - Authentication
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AgentOnboardingRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AgentOnboardingRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AgentOnboardingRequest'
+        required: true
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AgentOnboarding'
+          description: ''
+        '400':
+          description: Validation error
+  /api/auth/users/me/:
+    get:
+      operationId: auth_users_me_retrieve
+      description: |-
+        GET /api/users/me/
+
+        Get current authenticated user's profile details
+
+        Response:
+        {
+            "id": 45,
+            "username": "John_Doe",
+            "email": "john@example.com",
+            "first_name": "John",
+            "last_name": "Doe",
+            "phone": "+250 788 123 456",
+            "phone_number": "+250788123456",
+            "national_id": "1199680123456789",
+            "formatted_nid": "1199 6801 2345 6789",
+            "user_type": "CUSTOMER",
+            "role": "Customer",
+            "assigned_sector": "",
+            "location": 5,
+            "location_name": "Kigali > Gasabo > Kacyiru",
+            "preferred_language": "rw",
+            "ussd_enabled": false,
+            "is_verified": true,
+            "created_at": "2026-01-22T10:00:00Z"
+        }
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/auth/verify-nid/:
+    post:
+      operationId: auth_verify_nid_create
+      description: |-
+        POST /api/auth/verify-nid/
+
+        Standalone NID validation endpoint
+
+        Request Body:
+        {
+            "nid": "1199680123456789"
+        }
+
+        Success Response:
+        {
+            "valid": true,
+            "nid": "1199 6801 2345 6789",
+            "message": "Valid Rwanda National ID"
+        }
+
+        Error Response:
+        {
+            "valid": false,
+            "error": "Invalid NID format. Must be 16 numeric digits starting with 1."
+        }
+      tags:
+      - auth
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/domestic/:
+    get:
+      operationId: domestic_retrieve
+      description: |-
+        Domestic Shipments API
+
+        Local courier services across Rwanda:
+        - Moto (Motorcycle) delivery
+        - Bus delivery
+        - Coverage: 30 Districts, 416 Sectors
+      tags:
+      - domestic
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/domestic/shipments/:
+    get:
+      operationId: domestic_shipments_retrieve
+      description: |-
+        GET /api/domestic/shipments/?page=1&size=20
+
+        List domestic shipments with pagination and filtering
+      tags:
+      - domestic
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/domestic/shipments/{tracking_number}/:
+    get:
+      operationId: domestic_shipments_retrieve_2
+      description: GET /api/domestic/shipments/{tracking_number}/ - Get shipment details
+      parameters:
+      - in: path
+        name: tracking_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - domestic
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/domestic/shipments/{tracking_number}/tracking/:
+    get:
+      operationId: domestic_shipments_tracking_retrieve
+      description: |-
+        GET /api/domestic/shipments/{tracking_number}/tracking/
+
+        Get complete tracking history for domestic shipment
+        Includes all status updates and notification logs
+      parameters:
+      - in: path
+        name: tracking_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - domestic
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/domestic/shipments/{tracking_number}/update-status/:
+    post:
+      operationId: domestic_shipments_update_status_create
+      description: |-
+        POST /api/domestic/shipments/{tracking_number}/update-status/
+
+        Trigger async status update for domestic shipment
+        Returns immediately with task ID while processing continues in background
+      parameters:
+      - in: path
+        name: tracking_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - domestic
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/international/:
+    get:
+      operationId: international_retrieve
+      description: |-
+        International Shipments API
+
+        Cross-border cargo services to EAC partners:
+        - Kampala, Uganda
+        - Nairobi, Kenya
+        - Goma, DRC
+      tags:
+      - international
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/international/shipments/:
+    get:
+      operationId: international_shipments_retrieve
+      description: |-
+        GET /api/international/shipments/?page=1&size=20
+
+        List international shipments with pagination and filtering
+      tags:
+      - international
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/international/shipments/{tracking_number}/:
+    get:
+      operationId: international_shipments_retrieve_2
+      description: GET /api/international/shipments/{tracking_number}/ - Get shipment
+        details
+      parameters:
+      - in: path
+        name: tracking_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - international
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/international/shipments/{tracking_number}/tracking/:
+    get:
+      operationId: international_shipments_tracking_retrieve
+      description: |-
+        GET /api/international/shipments/{tracking_number}/tracking/
+
+        Get complete tracking history for international shipment
+        Note: International shipments only use async_logs, no tracking_events
+      parameters:
+      - in: path
+        name: tracking_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - international
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/international/shipments/{tracking_number}/update-status/:
+    post:
+      operationId: international_shipments_update_status_create
+      description: |-
+        POST /api/international/shipments/{tracking_number}/update-status/
+
+        Trigger async status update for international shipment
+      parameters:
+      - in: path
+        name: tracking_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - international
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/pricing/admin/cache/clear-tariffs/:
+    post:
+      operationId: pricing_admin_cache_clear_tariffs_create
+      description: |-
+        POST /api/admin/cache/clear-tariffs/
+        Admin endpoint to force cache refresh
+
+        Invalidates all tariff-related caches
+        Requires admin authentication
+      tags:
+      - pricing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/pricing/admin/cache/stats/:
+    get:
+      operationId: pricing_admin_cache_stats_retrieve
+      description: |-
+        GET /api/admin/cache/stats/
+        Get cache performance statistics
+
+        Returns cache hits, misses, and hit rates
+        Requires admin authentication
+      tags:
+      - pricing
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: No response body
+  /api/pricing/calculate/:
+    post:
+      operationId: pricing_calculate_create
+      description: |-
+        POST /api/pricing/calculate/
+        Calculate shipping cost for specific weight and destination
+
+        Request body:
+        {
+            "zone": "zone_1",  // zone_1, zone_2, or zone_3
+            "weight": 5.5      // weight in kg
+        }
+
+        Response includes cache hit status and cost breakdown
+      tags:
+      - pricing
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/pricing/tariffs/:
+    get:
+      operationId: pricing_tariffs_retrieve
+      description: |-
+        GET /api/pricing/tariffs/
+        Get current price list with caching
+
+        Returns cached tariffs with X-Cache-Hit header
+        Cache TTL: 1 hour (configurable in settings)
+      tags:
+      - Pricing
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: Cached tariffs
+  /api/pricing/zones/{zone_code}/:
+    get:
+      operationId: pricing_zones_retrieve
+      description: |-
+        GET /api/pricing/zones/<zone_code>/
+        Get detailed information about a specific zone
+      parameters:
+      - in: path
+        name: zone_code
+        schema:
+          type: string
+        required: true
+      tags:
+      - pricing
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/shipments/:
+    get:
+      operationId: shipments_retrieve
+      description: |-
+        GET /api/shipments/?page=1&size=20&status=IN_TRANSIT&search=TRK123
+
+        List all shipments (domestic + international) with pagination, filtering, and search
+
+        Query Parameters:
+        - page: Page number (default: 1)
+        - size: Items per page (default: 20, max: 100)
+        - status: Filter by status
+        - destination: Filter by destination name/city/country
+        - origin: Filter by origin name/city/country
+        - shipment_type: Filter by 'domestic' or 'international'
+        - search: Search by tracking number, sender, or receiver
+        - created_after: Filter by creation date (ISO format)
+        - created_before: Filter by creation date (ISO format)
+      tags:
+      - shipments
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/shipments/{tracking_number}/:
+    get:
+      operationId: shipments_retrieve_2
+      description: |-
+        GET /api/shipments/{tracking_number}/
+
+        Get detailed information about a specific shipment
+      parameters:
+      - in: path
+        name: tracking_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - shipments
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/shipments/{tracking_number}/async-tracking/:
+    get:
+      operationId: shipments_async_tracking_retrieve
+      description: |-
+        GET /api/shipments/{tracking_number}/async-tracking/
+
+        Native async/await implementation for retrieving tracking history
+        Fetches shipment data and related tracking events concurrently
+
+        This endpoint demonstrates:
+        - async def function definition
+        - await for database operations
+        - Concurrent data fetching
+      parameters:
+      - in: path
+        name: tracking_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - shipments
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/shipments/{tracking_number}/async-update/:
+    post:
+      operationId: shipments_async_update_create
+      description: |-
+        POST /api/shipments/{tracking_number}/async-update/
+
+        Native async/await implementation for shipment status updates
+        Uses Python's asyncio for concurrent I/O operations
+
+        This endpoint demonstrates:
+        - async def function definition
+        - await for database operations
+        - Concurrent notification sending
+      parameters:
+      - in: path
+        name: tracking_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - shipments
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/shipments/async-batch-update/:
+    post:
+      operationId: shipments_async_batch_update_create
+      description: |-
+        POST /api/shipments/async-batch-update/
+
+        Native async/await implementation for batch updates
+        Processes multiple shipments concurrently using asyncio
+
+        This endpoint demonstrates:
+        - async def function definition
+        - Concurrent processing of multiple updates
+        - asyncio.gather() for parallel execution
+      tags:
+      - shipments
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/shipments/batch-update/:
+    post:
+      operationId: shipments_batch_update_create
+      description: |-
+        POST /api/shipments/batch-update/
+
+        Update multiple shipments at once (domestic or international)
+        Processes updates in parallel using Celery task groups
+
+        Request body:
+        {
+            "shipment_type": "domestic" or "international",
+            "updates": [
+                {
+                    "tracking_number": "DOM-20260123-00001",
+                    "new_status": "IN_TRANSIT",
+                    "location_id": 1,
+                    "notes": "Departed Kigali hub"
+                },
+                ...
+            ]
+        }
+      tags:
+      - shipments
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/status/:
+    get:
+      operationId: status_retrieve
+      description: |-
+        System Health Check
+
+        Verifies:
+        - API responsiveness
+        - Database connectivity
+        - Python version
+      tags:
+      - status
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /api/tasks/{task_id}/status/:
+    get:
+      operationId: tasks_status_retrieve
+      description: |-
+        GET /api/tasks/{task_id}/status/
+
+        Check status of an async task
+      parameters:
+      - in: path
+        name: task_id
+        schema:
+          type: string
+        required: true
+      tags:
+      - tasks
+      security:
+      - cookieAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    AgentOnboarding:
+      type: object
+      description: Agent Onboarding Serializer - Requires NID
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        phone_number:
+          type: string
+          description: 'Rwanda phone number: +250 7XX XXX XXX'
+          maxLength: 15
+        national_id:
+          type: string
+          nullable: true
+          description: 'Rwanda National ID: 16 digits starting with 1'
+          maxLength: 16
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        assigned_sector:
+          type: string
+          description: Sector assignment for agents (e.g., 'Kicukiro/Niboye')
+          maxLength: 200
+        location:
+          type: integer
+          nullable: true
+        preferred_language:
+          enum:
+          - en
+          - rw
+          - fr
+          type: string
+          description: |-
+            * `en` - English
+            * `rw` - Kinyarwanda
+            * `fr` - French
+          x-spec-enum-id: 220163ead72e2d35
+      required:
+      - assigned_sector
+      - email
+      - first_name
+      - id
+      - last_name
+      - national_id
+      - phone_number
+      - username
+    AgentOnboardingRequest:
+      type: object
+      description: Agent Onboarding Serializer - Requires NID
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password_confirm:
+          type: string
+          writeOnly: true
+          minLength: 1
+        phone_number:
+          type: string
+          minLength: 1
+          description: 'Rwanda phone number: +250 7XX XXX XXX'
+          maxLength: 15
+        national_id:
+          type: string
+          nullable: true
+          description: 'Rwanda National ID: 16 digits starting with 1'
+          maxLength: 16
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        assigned_sector:
+          type: string
+          description: Sector assignment for agents (e.g., 'Kicukiro/Niboye')
+          maxLength: 200
+        location:
+          type: integer
+          nullable: true
+        preferred_language:
+          enum:
+          - en
+          - rw
+          - fr
+          type: string
+          description: |-
+            * `en` - English
+            * `rw` - Kinyarwanda
+            * `fr` - French
+          x-spec-enum-id: 220163ead72e2d35
+      required:
+      - assigned_sector
+      - email
+      - first_name
+      - last_name
+      - national_id
+      - password
+      - password_confirm
+      - phone_number
+      - username
+    UserRegistration:
+      type: object
+      description: User Registration Serializer with Rwanda validation
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        phone_number:
+          type: string
+          description: 'Rwanda phone number: +250 7XX XXX XXX'
+          maxLength: 15
+        national_id:
+          type: string
+          nullable: true
+          description: 'Rwanda National ID: 16 digits starting with 1'
+          maxLength: 16
+        user_type:
+          enum:
+          - CUSTOMER
+          - AGENT
+          - DRIVER
+          - ADMIN
+          type: string
+          x-spec-enum-id: 590cd460de8782d5
+          description: |-
+            User role in the system
+
+            * `CUSTOMER` - Customer
+            * `AGENT` - Agent
+            * `DRIVER` - Driver
+            * `ADMIN` - Administrator
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        location:
+          type: integer
+          nullable: true
+        preferred_language:
+          enum:
+          - en
+          - rw
+          - fr
+          type: string
+          description: |-
+            * `en` - English
+            * `rw` - Kinyarwanda
+            * `fr` - French
+          x-spec-enum-id: 220163ead72e2d35
+      required:
+      - email
+      - first_name
+      - id
+      - last_name
+      - phone_number
+      - username
+    UserRegistrationRequest:
+      type: object
+      description: User Registration Serializer with Rwanda validation
+      properties:
+        username:
+          type: string
+          minLength: 1
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password_confirm:
+          type: string
+          writeOnly: true
+          minLength: 1
+        phone_number:
+          type: string
+          minLength: 1
+          description: 'Rwanda phone number: +250 7XX XXX XXX'
+          maxLength: 15
+        national_id:
+          type: string
+          nullable: true
+          description: 'Rwanda National ID: 16 digits starting with 1'
+          maxLength: 16
+        user_type:
+          enum:
+          - CUSTOMER
+          - AGENT
+          - DRIVER
+          - ADMIN
+          type: string
+          x-spec-enum-id: 590cd460de8782d5
+          description: |-
+            User role in the system
+
+            * `CUSTOMER` - Customer
+            * `AGENT` - Agent
+            * `DRIVER` - Driver
+            * `ADMIN` - Administrator
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        location:
+          type: integer
+          nullable: true
+        preferred_language:
+          enum:
+          - en
+          - rw
+          - fr
+          type: string
+          description: |-
+            * `en` - English
+            * `rw` - Kinyarwanda
+            * `fr` - French
+          x-spec-enum-id: 220163ead72e2d35
+      required:
+      - email
+      - first_name
+      - last_name
+      - password
+      - password_confirm
+      - phone_number
+      - username
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: sessionid

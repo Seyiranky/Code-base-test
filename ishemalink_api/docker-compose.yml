@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    environment:
+      - POSTGRES_DB=ishemalink_db
+      - POSTGRES_USER=ishemalink_user
+      - POSTGRES_PASSWORD=ishemalink_pass
+    ports:
+      - "5432:5432"
+
+  web:
+    build: .
+    command: gunicorn ishemalink.wsgi:application --bind 0.0.0.0:8000
+    volumes:
+      - .:/app
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+    environment:
+      - DB_ENGINE=django.db.backends.postgresql
+      - DB_NAME=ishemalink_db
+      - DB_USER=ishemalink_user
+      - DB_PASSWORD=ishemalink_pass
+      - DB_HOST=db
+      - DB_PORT=5432
+
+volumes:
+  postgres_data:
+  static_volume:
+  media_volume:

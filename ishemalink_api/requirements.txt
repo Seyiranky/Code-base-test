@@ -1,0 +1,30 @@
+# Core Django
+Django>=5.0,<5.2
+djangorestframework>=3.16,<3.17
+
+# API Documentation
+drf-spectacular>=0.27.0  # OpenAPI 3 schema generation
+
+# Async Task Queue
+celery>=5.3.4
+redis>=5.0.1  # Message broker for Celery
+django-celery-results>=2.5.1  # Store task results in Django DB
+django-celery-beat>=2.5.0  # Periodic task scheduler
+
+# Configuration
+python-decouple>=3.8
+
+# Database
+psycopg2-binary>=2.9.9  # PostgreSQL adapter (optional)
+
+# CORS handling
+django-cors-headers>=4.3.0
+
+# Filtering for Task 5
+django-filter>=24.0
+
+# Production server
+gunicorn>=21.2.0
+
+# Development tools
+django-extensions>=3.2.3

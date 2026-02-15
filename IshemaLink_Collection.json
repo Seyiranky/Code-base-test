@@ -1,0 +1,575 @@
+{
+	"info": {
+		"name": "IshemaLink API - Complete Collection",
+		"description": "Comprehensive API testing for all 5 tasks: Authentication, Shipments, Async Operations, Caching, and Pagination. Includes OpenAPI 3.0 documentation endpoints.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "API Documentation (OpenAPI 3.0)",
+			"item": [
+				{
+					"name": "Swagger UI (Interactive Docs)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/docs/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "docs", ""]
+						},
+						"description": "Interactive Swagger UI for testing all endpoints in the browser. Provides request/response schemas, examples, and try-it-out functionality."
+					}
+				},
+				{
+					"name": "ReDoc Documentation",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/redoc/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "redoc", ""]
+						},
+						"description": "Beautiful, responsive API documentation powered by ReDoc. Alternative to Swagger UI with cleaner interface."
+					}
+				},
+				{
+					"name": "OpenAPI Schema (YAML)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/schema/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "schema", ""]
+						},
+						"description": "Download OpenAPI 3.0 schema in YAML format. Can be imported into Swagger Editor, Postman, or other API tools."
+					}
+				},
+				{
+					"name": "API Root",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", ""]
+						},
+						"description": "API root endpoint showing version, description, and main endpoint links."
+					}
+				},
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/status/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "status", ""]
+						},
+						"description": "System health check - verifies API responsiveness, database connectivity, and Python version."
+					}
+				}
+			]
+		},
+		{
+			"name": "Task 1: Authentication & User Management",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testuser\",\n    \"email\": \"test@example.com\",\n    \"password\": \"TestPass123!\",\n    \"first_name\": \"John\",\n    \"last_name\": \"Doe\",\n    \"national_id\": \"1234567890123456\",\n    \"phone_number\": \"0780000001\",\n    \"user_type\": \"CUSTOMER\"\n}"
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/auth/register/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "auth", "register", ""]
+						},
+						"description": "Register new user with NID validation (16 digits)"
+					}
+				},
+				{
+					"name": "Login User",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"testuser\",\n    \"password\": \"TestPass123!\"\n}"
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/auth/login/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "auth", "login", ""]
+						},
+						"description": "Login and receive JWT access/refresh tokens"
+					}
+				},
+				{
+					"name": "Get Profile",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"}],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/auth/profile/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "auth", "profile", ""]
+						},
+						"description": "Get authenticated user profile"
+					}
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"first_name\": \"Jane\",\n    \"last_name\": \"Smith\",\n    \"phone_number\": \"0780000002\"\n}"
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/auth/profile/update/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "auth", "profile", "update", ""]
+						},
+						"description": "Update user profile information"
+					}
+				}
+			]
+		},
+		{
+			"name": "Task 2: Shipment Management",
+			"item": [
+				{
+					"name": "Create Domestic Shipment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sender\": 1,\n    \"recipient\": 2,\n    \"origin\": 1,\n    \"destination\": 2,\n    \"package_description\": \"Electronics\",\n    \"package_weight\": 5.5,\n    \"declared_value\": 50000,\n    \"transport_mode\": \"MOTO\"\n}"
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/domestic/shipments/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "domestic", "shipments", ""]
+						},
+						"description": "Create domestic shipment (Moto/Bus within Rwanda)"
+					}
+				},
+				{
+					"name": "List Domestic Shipments",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"}],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/domestic/shipments/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "domestic", "shipments", ""]
+						},
+						"description": "List all domestic shipments"
+					}
+				},
+				{
+					"name": "Get Domestic Shipment Details",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"}],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/domestic/shipments/1/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "domestic", "shipments", "1", ""]
+						},
+						"description": "Get detailed information about a domestic shipment"
+					}
+				},
+				{
+					"name": "Create International Shipment",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"sender\": 1,\n    \"recipient\": 2,\n    \"origin_country\": \"Rwanda\",\n    \"origin_city\": \"Kigali\",\n    \"destination_country\": \"Uganda\",\n    \"destination_city\": \"Kampala\",\n    \"package_description\": \"Commercial goods\",\n    \"package_weight\": 150.0,\n    \"declared_value\": 500000,\n    \"customs_value\": 480000\n}"
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/international/shipments/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "international", "shipments", ""]
+						},
+						"description": "Create international shipment (Truck, EAC countries)"
+					}
+				},
+				{
+					"name": "List International Shipments",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"}],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/international/shipments/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "international", "shipments", ""]
+						},
+						"description": "List all international shipments"
+					}
+				},
+				{
+					"name": "Update Domestic Status",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"IN_TRANSIT\"\n}"
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/domestic/shipments/1/status/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "domestic", "shipments", "1", "status", ""]
+						},
+						"description": "Update shipment status"
+					}
+				}
+			]
+		},
+		{
+			"name": "Task 3: Async Notifications & Batch",
+			"item": [
+				{
+					"name": "Batch Update Shipments",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"shipment_ids\": [\"DOM-20260126-00001\", \"DOM-20260126-00002\"],\n    \"status\": \"IN_TRANSIT\"\n}"
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/shipments/batch-update/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "shipments", "batch-update", ""]
+						},
+						"description": "Update multiple shipments asynchronously (up to 100)"
+					}
+				},
+				{
+					"name": "Check Task Status",
+					"request": {
+						"method": "GET",
+						"header": [{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"}],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/tasks/TASK_ID_HERE/status/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "tasks", "TASK_ID_HERE", "status", ""]
+						},
+						"description": "Check async task status (replace TASK_ID_HERE with actual task ID from batch update response)"
+					}
+				}
+			]
+		},
+		{
+			"name": "Task 4: Tariff Caching",
+			"item": [
+				{
+					"name": "Get All Tariffs (Cached)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/pricing/tariffs/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "pricing", "tariffs", ""]
+						},
+						"description": "Get all tariffs - first call loads from DB and caches, subsequent calls served from cache"
+					}
+				},
+				{
+					"name": "Calculate Shipping Cost",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Content-Type", "value": "application/json"}],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"zone_id\": 1,\n    \"weight\": 5.5\n}"
+						},
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/pricing/calculate/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "pricing", "calculate", ""]
+						},
+						"description": "Calculate shipping cost using cached tariffs. Zone 1 (Kigali): 1500+150/kg, Zone 2 (Provinces): 2500+200/kg, Zone 3 (EAC): 5000+500/kg"
+					}
+				},
+				{
+					"name": "Get Cache Statistics",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/pricing/admin/cache/statistics/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "pricing", "admin", "cache", "statistics", ""]
+						},
+						"description": "Get cache hit/miss statistics and performance metrics"
+					}
+				},
+				{
+					"name": "Clear Tariff Cache",
+					"request": {
+						"method": "POST",
+						"header": [{"key": "Authorization", "value": "Bearer YOUR_ACCESS_TOKEN"}],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/pricing/admin/cache/clear-tariffs/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "pricing", "admin", "cache", "clear-tariffs", ""]
+						},
+						"description": "Clear tariff cache (admin only)"
+					}
+				},
+				{
+					"name": "Get Zone Information",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/pricing/zones/1/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "pricing", "zones", "1", ""]
+						},
+						"description": "Get zone details with tariffs (cached)"
+					}
+				}
+			]
+		},
+		{
+			"name": "Task 5: Paginated Manifests",
+			"item": [
+				{
+					"name": "List All Shipments (Paginated)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/shipments/?page=1&size=20",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "shipments", ""],
+							"query": [
+								{"key": "page", "value": "1"},
+								{"key": "size", "value": "20"}
+							]
+						},
+						"description": "Get paginated list of all shipments (domestic + international)"
+					}
+				},
+				{
+					"name": "Filter by Status",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/shipments/?status=IN_TRANSIT&page=1&size=10",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "shipments", ""],
+							"query": [
+								{"key": "status", "value": "IN_TRANSIT"},
+								{"key": "page", "value": "1"},
+								{"key": "size", "value": "10"}
+							]
+						},
+						"description": "Filter shipments by status"
+					}
+				},
+				{
+					"name": "Search by Tracking Number",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/shipments/?search=DOM-2026",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "shipments", ""],
+							"query": [{"key": "search", "value": "DOM-2026"}]
+						},
+						"description": "Search shipments by tracking number"
+					}
+				},
+				{
+					"name": "Filter by Destination",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/shipments/?destination=Kampala",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "shipments", ""],
+							"query": [{"key": "destination", "value": "Kampala"}]
+						},
+						"description": "Filter by destination city/location"
+					}
+				},
+				{
+					"name": "Filter by Shipment Type",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/shipments/?shipment_type=domestic&size=15",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "shipments", ""],
+							"query": [
+								{"key": "shipment_type", "value": "domestic"},
+								{"key": "size", "value": "15"}
+							]
+						},
+						"description": "Filter by shipment type (domestic or international)"
+					}
+				},
+				{
+					"name": "Combined Filters",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/shipments/?status=PENDING&destination=Kampala&shipment_type=international&page=1&size=5",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "shipments", ""],
+							"query": [
+								{"key": "status", "value": "PENDING"},
+								{"key": "destination", "value": "Kampala"},
+								{"key": "shipment_type", "value": "international"},
+								{"key": "page", "value": "1"},
+								{"key": "size", "value": "5"}
+							]
+						},
+						"description": "Combine multiple filters"
+					}
+				},
+				{
+					"name": "Get Shipment Details by Tracking",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/shipments/DOM-20260126-00001/",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "shipments", "DOM-20260126-00001", ""]
+						},
+						"description": "Get detailed shipment information by tracking number"
+					}
+				},
+				{
+					"name": "List Domestic Shipments Only",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/domestic/shipments/?page=1",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "domestic", "shipments", ""],
+							"query": [{"key": "page", "value": "1"}]
+						},
+						"description": "List only domestic shipments with pagination"
+					}
+				},
+				{
+					"name": "List International Shipments Only",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://127.0.0.1:8000/api/international/shipments/?page=1",
+							"protocol": "http",
+							"host": ["127", "0", "0", "1"],
+							"port": "8000",
+							"path": ["api", "international", "shipments", ""],
+							"query": [{"key": "page", "value": "1"}]
+						},
+						"description": "List only international shipments with pagination"
+					}
+				}
+			]
+		}
+	]
+}
